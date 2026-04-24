@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JOB PIPELINE TRACKER</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
+<style>
+:root {
+  --bg: #080810;
+  --s1: #0e0e1a;
+  --s2: #141422;
+  --s3: #1c1c2e;
+  --border: #252538;
+  --border2: #2e2e48;
+  --text: #dcdcf0;
+  --muted: #5a5a7a;
+  --muted2: #8080a0;
+  --accent: #4af0b0;
+  --accent-dim: rgba(74,240,176,0.12);
+  --blue: #5eaeff;
+  --blue-dim: rgba(94,174,255,0.12);
+  --red: #ff5370;
+  --red-dim: rgba(255,83,112,0.12);
+  --gold: #ffd700;
+  --gold-dim: rgba(255,215,0,0.1);
+  --orange: #ff9f43;
+  --orange-dim: rgba(255,159,67,0.12);
+  --pink: #f472b6;
+  --pink-dim: rgba(244,114,182,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --c-apply: #5eaeff;
+  --c-hr: #a78bfa;
+  --c-technical: #38bdf8;
+  --c-manager: #ff9f43;
+  --c-cultfit: #f472b6;
+  --c-offer: #4af0b0;
+  --c-accepted: #ffd700;
+  --c-rejected: #ff5370;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Syne', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: radial-gradient(circle, rgba(74,240,176,0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none; z-index: 0;
+}
+.wrap { position: relative; z-index: 1; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+/* HEADER */
+header {
+  background: rgba(8,8,16,0.96);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  position: sticky; top: 0; z-index: 200;
+  padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 52px;
+  flex-shrink: 0;
+}
+.logo { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+.logo-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: blink 1.8s ease infinite; }
+.data-source { font-size: 9px; color: var(--muted); font-weight: 400; margin-left: 6px; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+.hdr-right { display: flex; gap: 8px; }
+
+/* BUTTONS */
+.btn { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 7px 14px; border: 1px solid var(--border2); background: transparent; color: var(--muted2); cursor: pointer; transition: all .15s; letter-spacing: .04em; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-green { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
+.btn-green:hover { background: #6fffc4; border-color: #6fffc4; color: var(--bg); }
+.btn-red { border-color: var(--red); color: var(--red); }
+.btn-red:hover { background: var(--red); color: white; }
+.btn-xs { padding: 4px 10px; font-size: 10px; }
+.btn-orange { border-color: var(--orange); color: var(--orange); }
+.btn-orange:hover { background: var(--orange); color: var(--bg); }
+
+/* STATS BAR — single merged bar */
+.stats-bar {
+  display: flex; align-items: stretch;
+  border-bottom: 1px solid var(--border);
+  background: var(--s1);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+.stats-donut-cell {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 20px;
+  border-right: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.stats-donut {
+  position: relative; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.stats-donut::after { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--s1); pointer-events: none; }
+.donut-num { position: relative; z-index: 1; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
+.donut-legend { display: flex; flex-direction: column; gap: 4px; }
+.legend-row { display: flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted2); }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.stat-cell {
+  flex: 1; min-width: 72px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 10px 8px 8px;
+  border-right: 1px solid var(--border);
+  cursor: pointer; transition: background .15s; gap: 3px; position: relative;
+}
+.stat-cell:last-child { border-right: none; }
+.stat-cell:hover { background: var(--s2); }
+.stat-n { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; line-height: 1; }
+.stat-l { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.stat-accent-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+
+/* LAYOUT */
+.main-body { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.layout { display: flex; flex: 1; min-height: 0; }
+
+/* SIDEBAR */
+.sidebar { width: 280px; min-width: 280px; border-right: 1px solid var(--border); background: var(--s1); display: flex; flex-direction: column; overflow: hidden; }
+.sidebar-top { padding: 12px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.search { background: var(--s2); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; font-family: 'JetBrains Mono', monospace; font-size: 11px; outline: none; width: 100%; transition: border-color .2s; }
+.search:focus { border-color: var(--accent); }
+.search::placeholder { color: var(--muted); }
+.filter-row { display: flex; gap: 6px; }
+.fsel { flex: 1; background: var(--s2); border: 1px solid var(--border); color: var(--muted2); padding: 5px 7px; font-family: 'JetBrains Mono', monospace; font-size: 10px; outline: none; cursor: pointer; }
+.fsel option { background: var(--s2); }
+.company-list { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 6px; }
+.company-row { padding: 11px 12px; border: 1px solid transparent; cursor: pointer; transition: all .15s; margin-bottom: 3px; }
+.company-row:hover { background: var(--s2); border-color: var(--border); }
+.company-row.active { background: var(--s2); border-color: var(--accent); }
+.cr-name { font-size: 14px; font-weight: 700; }
+.cr-sub { font-size: 11px; color: var(--muted2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cr-bottom { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.cr-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* DETAIL */
+.detail { flex: 1; overflow-y: auto; padding: 22px 26px; }
+.empty-detail { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--muted); gap: 10px; }
+.empty-icon { font-size: 42px; opacity: .25; }
+.empty-text { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: .1em; }
+
+/* COMPANY HEADER */
+.det-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0; flex-wrap: wrap; gap: 10px; }
+.det-name { font-size: 30px; font-weight: 800; letter-spacing: -.01em; }
+.det-meta { font-size: 13px; color: var(--muted2); margin-top: 2px; }
+.det-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+/* FIELDS GRID */
+.det-fields { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--border); border-top: none; margin-bottom: 18px; }
+.det-field { padding: 10px 16px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.det-field:nth-child(even) { border-right: none; }
+.det-field-label { font-family: 'JetBrains Mono', monospace; font-size: 8px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; margin-bottom: 3px; }
+.det-field-value { font-size: 13px; color: var(--text); font-weight: 600; }
+.det-field-value.empty { color: var(--muted); font-weight: 400; font-style: italic; font-size: 12px; }
+.det-field-value.salary { color: var(--accent); }
+.det-field-value.date-val { color: var(--blue); }
+.det-field-value.recruiter-val { color: var(--purple); }
+
+/* INTERVIEW BADGE */
+.interview-soon-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--blue-dim); border: 1px solid var(--blue); color: var(--blue); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 5px 14px; margin-bottom: 14px; }
+
+/* JD / CV SECTION */
+.doc-section { border: 1px solid var(--border); margin-bottom: 18px; }
+.doc-toggle { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: var(--s2); border: none; color: var(--muted2); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; cursor: pointer; transition: color .15s; }
+.doc-toggle:hover { color: var(--accent); }
+.doc-toggle-arrow { transition: transform .2s; }
+.doc-toggle.open .doc-toggle-arrow { transform: rotate(180deg); }
+.doc-body { display: none; padding: 14px; border-top: 1px solid var(--border); }
+.doc-body.open { display: block; }
+.doc-text { font-size: 12px; color: var(--muted2); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+.doc-empty { font-size: 12px; color: var(--muted); font-style: italic; }
+
+/* SECTION */
+.sec-title { font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--border); padding-bottom: 7px; margin-bottom: 12px; }
+
+/* ATTEMPT CARD */
+.attempt-card { background: var(--s1); border: 1px solid var(--border); margin-bottom: 18px; overflow: hidden; }
+.attempt-card.current { border-color: var(--accent); }
+.attempt-card.rejected-card { border-color: rgba(255,83,112,.4); }
+.attempt-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 14px; border-bottom: 1px solid var(--border); background: var(--s2); gap: 10px; flex-wrap: wrap; }
+.att-label { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted2); }
+.att-date { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); margin-top: 2px; }
+.att-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+/* PIPELINE FLOW */
+.pipeline-flow { padding: 18px 14px 12px; overflow-x: auto; }
+.flow-stages { display: flex; align-items: center; min-width: max-content; }
+.flow-stage { display: flex; flex-direction: column; align-items: center; }
+.flow-connector { width: 24px; height: 2px; background: var(--border2); flex-shrink: 0; align-self: center; margin-bottom: 42px; }
+.flow-connector.done { background: var(--accent); }
+.flow-connector.rejected-line { background: var(--red); }
+.stage-node { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 78px; }
+.stage-bubble { width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--border2); background: var(--s2); display: flex; align-items: center; justify-content: center; font-family: 'JetBrains Mono', monospace; font-size: 8px; font-weight: 700; transition: all .2s; }
+.stage-bubble.done { border-color: var(--accent); background: var(--accent-dim); color: var(--accent); }
+.stage-bubble.current-stage { border-color: var(--blue); background: var(--blue-dim); color: var(--blue); animation: pulse-ring 2s infinite; }
+@keyframes pulse-ring { 0%,100%{box-shadow:0 0 8px rgba(94,174,255,.3)} 50%{box-shadow:0 0 18px rgba(94,174,255,.5)} }
+.stage-bubble.rejected-stage { border-color: var(--red); background: var(--red-dim); color: var(--red); }
+.stage-bubble.accepted-stage { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); box-shadow: 0 0 12px rgba(255,215,0,.3); }
+.stage-bubble.pending { border-color: var(--border2); color: var(--muted); }
+.stage-name { font-size: 9px; text-align: center; color: var(--muted); line-height: 1.3; }
+.stage-name.active { color: var(--text); font-weight: 600; }
+
+/* REJECTION BADGE */
+.rej-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--red-dim); border: 1px solid var(--red); color: var(--red); font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 4px 12px; margin: 0 14px 6px; }
+
+/* STAGE LOG */
+.stage-log { padding: 0 14px 12px; }
+.stage-log-title { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 7px; }
+.stage-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.stage-chip { font-family: 'JetBrains Mono', monospace; font-size: 9px; background: var(--s3); border: 1px solid var(--border); padding: 3px 9px; }
+
+/* COMMENTS */
+.comments-section { padding: 10px 14px 14px; border-top: 1px solid var(--border); }
+.comments-title { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 8px; }
+.comment-thread { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.comment { background: var(--s3); border-left: 2px solid var(--border2); padding: 7px 11px; }
+.comment-meta { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; }
+.comment-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+.comment-del { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 11px; transition: color .15s; padding: 0 2px; }
+.comment-del:hover { color: var(--red); }
+.add-comment { display: flex; gap: 7px; }
+.comment-input { flex: 1; background: var(--s2); border: 1px solid var(--border); color: var(--text); padding: 7px 11px; font-family: 'Syne', sans-serif; font-size: 13px; outline: none; resize: none; transition: border-color .2s; }
+.comment-input:focus { border-color: var(--accent); }
+.comment-input::placeholder { color: var(--muted); }
+
+/* MODAL */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.82); backdrop-filter: blur(6px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.overlay.open { opacity: 1; pointer-events: all; }
+.modal { background: var(--s1); border: 1px solid var(--border2); border-top: 2px solid var(--accent); width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto; transform: translateY(14px); transition: transform .2s; }
+.overlay.open .modal { transform: translateY(0); }
+.modal-hdr { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.modal-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: .1em; text-transform: uppercase; }
+.modal-body { padding: 18px; display: flex; flex-direction: column; gap: 0; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 7px; padding: 13px 18px; border-top: 1px solid var(--border); }
+.fg { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+.fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.modal-section-divider { font-family: 'JetBrains Mono', monospace; font-size: 8px; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); margin: 4px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--border); opacity: .8; }
+label { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); letter-spacing: .1em; text-transform: uppercase; }
+.opt-tag { font-size: 8px; color: var(--muted); margin-left: 4px; letter-spacing: .04em; text-transform: lowercase; font-style: italic; font-family: 'JetBrains Mono', monospace; }
+input, select, textarea { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 11px; font-family: 'Syne', sans-serif; font-size: 14px; outline: none; transition: border-color .2s; width: 100%; }
+input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+select option { background: var(--bg); }
+textarea { resize: vertical; min-height: 70px; }
+.collapse-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; background: var(--s2); border: 1px solid var(--border); color: var(--muted2); font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: .08em; cursor: pointer; transition: all .15s; margin-bottom: 0; }
+.collapse-btn:hover { border-color: var(--accent); color: var(--accent); }
+.collapse-content { display: none; padding: 12px 0 0; }
+.collapse-content.open { display: flex; flex-direction: column; gap: 0; }
+
+/* REJECT OPTIONS */
+.rej-options { display: flex; flex-direction: column; gap: 7px; }
+.rej-opt { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border: 1px solid var(--border); cursor: pointer; transition: all .15s; }
+.rej-opt:hover { border-color: var(--red); background: var(--red-dim); }
+.rej-opt.selected { border-color: var(--red); background: var(--red-dim); }
+.rej-opt-label { font-size: 13px; font-weight: 600; }
+.rej-opt-desc { font-size: 11px; color: var(--muted2); margin-top: 1px; }
+.rej-radio { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); flex-shrink: 0; transition: all .15s; }
+.rej-opt.selected .rej-radio { border-color: var(--red); background: var(--red); }
+
+/* TABS */
+.view-tabs { display: flex; border-bottom: 1px solid var(--border); background: var(--s1); flex-shrink: 0; }
+.view-tab { font-family: 'JetBrains Mono', monospace; font-size: 11px; padding: 10px 20px; background: none; border: none; border-bottom: 2px solid transparent; color: var(--muted); cursor: pointer; transition: all .15s; letter-spacing: .06em; margin-bottom: -1px; }
+.view-tab:hover { color: var(--text); }
+.view-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab-badge { display: inline-block; background: var(--s3); border: 1px solid var(--border); font-size: 9px; padding: 1px 6px; margin-left: 5px; border-radius: 2px; }
+
+/* WATCHLIST */
+.watchlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; padding: 22px 26px; }
+.watch-card { background: var(--s1); border: 1px solid var(--border); border-top: 2px solid var(--border2); padding: 16px; transition: all .15s; }
+.watch-card:hover { border-color: var(--border2); border-top-color: var(--orange); }
+.watch-card-name { font-size: 18px; font-weight: 800; }
+.watch-card-role { font-size: 12px; color: var(--muted2); margin-top: 3px; }
+.watch-card-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.watch-tag { font-family: 'JetBrains Mono', monospace; font-size: 9px; background: var(--s3); border: 1px solid var(--border); padding: 2px 8px; color: var(--muted2); }
+.watch-tag.priority-high { border-color: var(--red); color: var(--red); }
+.watch-tag.priority-med { border-color: var(--orange); color: var(--orange); }
+.watch-tag.priority-low { border-color: var(--muted); color: var(--muted); }
+.watch-card-note { font-size: 12px; color: var(--muted2); margin-top: 10px; line-height: 1.5; border-left: 2px solid var(--border); padding-left: 8px; font-style: italic; }
+.watch-card-actions { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); }
+
+@media (max-width: 700px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: 100%; min-width: 0; border-right: none; border-bottom: 1px solid var(--border); max-height: 45vh; }
+  .fg-row { grid-template-columns: 1fr; }
+  .det-fields { grid-template-columns: 1fr; }
+  .det-field { border-right: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo"><div class="logo-dot"></div>PIPELINE_TRACKER <span id="dataSourceLabel" class="data-source" title="Shows whether data is stored only in this browser or synced to Supabase.">—</span></div>
+  <div class="hdr-right">
+    <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+    <button class="btn" onclick="exportData()">↓ CSV</button>
+    <button class="btn" onclick="exportBackup()" title="Download a JSON backup of all pipeline & watchlist data.">↓ BACKUP</button>
+    <button class="btn" onclick="document.getElementById('backupFileInput').click()">↑ RESTORE</button>
+    <button type="button" class="btn btn-green" onclick="openAddCompany()">+ ADD COMPANY</button>
+  </div>
+</header>
+
+<!-- STATS BAR — single merged bar -->
+<div class="stats-bar" id="statsBar">
+  <div class="stats-donut-cell">
+    <div class="stats-donut" id="statsDonut"><span class="donut-num" id="statsDonutNum">0</span></div>
+    <div class="donut-legend" id="statsLegend"></div>
+  </div>
+  <div class="stat-cell" onclick="applySummaryFilter('total')">
+    <div class="stat-n" id="sn-total" style="color:var(--text)">0</div>
+    <div class="stat-l">Total</div>
+    <div class="stat-accent-bar" style="background:var(--muted2)"></div>
+  </div>
+  <div class="stat-cell" onclick="applySummaryFilter('active')">
+    <div class="stat-n" id="sn-active" style="color:var(--blue)">0</div>
+    <div class="stat-l">Active</div>
+    <div class="stat-accent-bar" style="background:var(--blue)"></div>
+  </div>
+  <div class="stat-cell" onclick="applySummaryFilter('interviews')">
+    <div class="stat-n" id="sn-interviews" style="color:var(--c-technical)">0</div>
+    <div class="stat-l">Interviews</div>
+    <div class="stat-accent-bar" style="background:var(--c-technical)"></div>
+  </div>
+  <div class="stat-cell" onclick="applySummaryFilter('offers')">
+    <div class="stat-n" id="sn-offers" style="color:var(--accent)">0</div>
+    <div class="stat-l">Offers</div>
+    <div class="stat-accent-bar" style="background:var(--accent)"></div>
+  </div>
+  <div class="stat-cell" onclick="applySummaryFilter('accepted')">
+    <div class="stat-n" id="sn-accepted" style="color:var(--gold)">0</div>
+    <div class="stat-l">Accepted</div>
+    <div class="stat-accent-bar" style="background:var(--gold)"></div>
+  </div>
+  <div class="stat-cell" onclick="applySummaryFilter('rejected')">
+    <div class="stat-n" id="sn-rejected" style="color:var(--red)">0</div>
+    <div class="stat-l">Rejected</div>
+    <div class="stat-accent-bar" style="background:var(--red)"></div>
+  </div>
+</div>
+
+<div class="main-body">
+  <!-- VIEW TABS -->
+  <div class="view-tabs">
+    <button class="view-tab active" id="tab-pipeline" onclick="switchView('pipeline')">PIPELINE <span class="tab-badge" id="badge-pipeline">0</span></button>
+    <button class="view-tab" id="tab-watchlist" onclick="switchView('watchlist')" title="Companies you're interested in but haven't applied to yet.">WATCHLIST <span class="tab-badge" id="badge-watchlist">0</span></button>
+  </div>
+
+  <div id="view-pipeline" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="layout">
+      <div class="sidebar">
+        <div class="sidebar-top">
+          <input class="search" id="sideSearch" type="text" placeholder="search company or role..." oninput="renderSidebar()">
+          <div class="filter-row">
+            <select class="fsel" id="stageFilter" onchange="renderSidebar()">
+              <option value="">All stages</option>
+              <option value="interviews">Interviews</option>
+              <option value="offers">Offers</option>
+              <option>Applied</option>
+              <option>HR</option>
+              <option>Technical</option>
+              <option>Manager</option>
+              <option>Cultural Fit</option>
+              <option>Offer</option>
+              <option>Accepted</option>
+              <option>Rejected</option>
+            </select>
+            <select class="fsel" id="statusFilter" onchange="renderSidebar()">
+              <option value="">All</option>
+              <option value="active">Active</option>
+              <option value="rejected">Rejected</option>
+              <option value="accepted">Accepted</option>
+            </select>
+          </div>
+        </div>
+        <div class="company-list" id="companyList"></div>
+      </div>
+
+      <div class="detail" id="detailPanel">
+        <div class="empty-detail">
+          <div class="empty-icon">◈</div>
+          <div class="empty-text">SELECT A COMPANY TO VIEW PIPELINE</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WATCHLIST VIEW -->
+  <div id="view-watchlist" style="display:none;flex:1;overflow-y:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 26px;border-bottom:1px solid var(--border);background:var(--s1)">
+      <input class="search" id="watchSearch" type="text" placeholder="search watchlist..." oninput="renderWatchlist()" style="width:220px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <select class="fsel" id="watchPriority" onchange="renderWatchlist()" style="width:130px">
+          <option value="">All priorities</option>
+          <option value="High">High</option>
+          <option value="Medium">Medium</option>
+          <option value="Low">Low</option>
+        </select>
+        <button class="btn btn-orange" onclick="openAddWatch()">+ ADD TO WATCHLIST</button>
+      </div>
+    </div>
+    <div class="watchlist-grid" id="watchlistGrid"></div>
+  </div>
+</div>
+
+<!-- WATCHLIST MODAL -->
+<div class="overlay" id="watchModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="watchModalTitle">ADD TO WATCHLIST</span>
+      <button class="btn btn-xs" onclick="closeModal('watchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Company Name *</label><input id="w_company" type="text" placeholder="e.g. Google, Cloudflare, HashiCorp"></div>
+      <div class="fg"><label>Role / Type of opening to watch</label><input id="w_role" type="text" placeholder="e.g. Senior SRE, Cloud Security Engineer"></div>
+      <div class="fg"><label>Company Website / Careers URL</label><input id="w_url" type="url" placeholder="https://careers.company.com"></div>
+      <div class="fg"><label>Priority</label>
+        <select id="w_priority">
+          <option value="High">🔴 High — dream company, apply ASAP</option>
+          <option value="Medium" selected>🟡 Medium — interesting, keep watching</option>
+          <option value="Low">⚪ Low — good to know</option>
+        </select>
+      </div>
+      <div class="fg"><label>Why interesting / Notes</label><textarea id="w_note" placeholder="Why you want to work here, what to prepare, who you know there..."></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('watchModal')">CANCEL</button>
+      <button class="btn btn-orange" onclick="saveWatch()">SAVE TO WATCHLIST</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT COMPANY MODAL -->
+<div class="overlay" id="companyModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="compModalTitle">ADD COMPANY</span>
+      <button class="btn btn-xs" onclick="closeModal('companyModal')">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="modal-section-divider">Basic Info</div>
+      <div class="fg"><label>Company Name *</label><input id="m_company" type="text" placeholder="e.g. Nordea, EPAM, Cloudflare"></div>
+      <div class="fg-row">
+        <div class="fg" style="margin-bottom:0"><label>Role / Position</label><input id="m_role" type="text" placeholder="e.g. Senior Cloud Engineer"></div>
+        <div class="fg" style="margin-bottom:0"><label>Location</label><input id="m_location" type="text" placeholder="Warsaw / Remote"></div>
+      </div>
+      <div class="fg" style="margin-top:12px"><label>Job Posting URL</label><input id="m_url" type="url" placeholder="https://..."></div>
+      <div class="fg"><label>Date Applied</label><input id="m_date" type="date"></div>
+
+      <div class="modal-section-divider">Compensation</div>
+      <div class="fg-row">
+        <div class="fg" style="margin-bottom:0"><label>Salary Range <span class="opt-tag">offered</span></label><input id="m_salary" type="text" placeholder="e.g. €70,000 – €90,000"></div>
+        <div class="fg" style="margin-bottom:0"><label>Expected CTC <span class="opt-tag">your ask</span></label><input id="m_ctc" type="text" placeholder="e.g. €85,000"></div>
+      </div>
+
+      <div class="modal-section-divider" style="margin-top:12px">Contact & Interview</div>
+      <div class="fg"><label>Recruiter / Contact Name <span class="opt-tag">optional</span></label><input id="m_recruiter" type="text" placeholder="e.g. Anna Kowalski · anna@company.com"></div>
+      <div class="fg"><label>Next Interview Date <span class="opt-tag">optional</span></label><input id="m_interview_date" type="date"></div>
+
+      <div class="modal-section-divider">Documents <span class="opt-tag" style="font-size:8px;letter-spacing:.04em">stored as text · safe on free Supabase</span></div>
+      <button type="button" class="collapse-btn" onclick="toggleCollapse('jd-collapse',this)">
+        <span>▸ Job Description — paste JD to keep it after link expires</span>
+        <span style="font-size:9px;color:var(--muted)">optional</span>
+      </button>
+      <div class="collapse-content" id="jd-collapse">
+        <div class="fg"><textarea id="m_jd" placeholder="Paste the full job description here. The posting link often disappears — this keeps a permanent copy." rows="5"></textarea></div>
+      </div>
+
+      <button type="button" class="collapse-btn" style="margin-top:8px" onclick="toggleCollapse('cv-collapse',this)">
+        <span>▸ CV / Tailoring Notes — what did you customise for this role?</span>
+        <span style="font-size:9px;color:var(--muted)">optional</span>
+      </button>
+      <div class="collapse-content" id="cv-collapse">
+        <div class="fg"><textarea id="m_cvnotes" placeholder="e.g. Emphasised banking experience. Removed Azure section. Added NAT Gateway cost reduction bullet." rows="4"></textarea></div>
+      </div>
+
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('companyModal')">CANCEL</button>
+      <button class="btn btn-green" onclick="saveCompany()">SAVE</button>
+    </div>
+  </div>
+</div>
+
+<!-- REJECT MODAL -->
+<div class="overlay" id="rejectModal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-title" id="rejModalTitle">REJECTION</span>
+      <button class="btn btn-xs" onclick="closeModal('rejectModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px;color:var(--muted2);margin-bottom:12px">Select rejection type:</div>
+      <div class="rej-options">
+        <div class="rej-opt" onclick="selectRej('ATS')" id="rej-ATS">
+          <div class="rej-radio"></div>
+          <div><div class="rej-opt-label">🤖 ATS Rejection</div><div class="rej-opt-desc">Filtered by system before any human review</div></div>
+        </div>
+        <div class="rej-opt" onclick="selectRej('HR')" id="rej-HR">
+          <div class="rej-radio"></div>
+          <div><div class="rej-opt-label">👤 HR Rejection</div><div class="rej-opt-desc">Rejected by recruiter / HR after CV review</div></div>
+        </div>
+        <div class="rej-opt" onclick="selectRej('Technical')" id="rej-Technical">
+          <div class="rej-radio"></div>
+          <div><div class="rej-opt-label">⚙️ Technical Rejection</div><div class="rej-opt-desc">Failed technical interview or assessment</div></div>
+        </div>
+        <div class="rej-opt" onclick="selectRej('Manager')" id="rej-Manager">
+          <div class="rej-radio"></div>
+          <div><div class="rej-opt-label">👔 Manager Rejection</div><div class="rej-opt-desc">Rejected after manager / leadership round</div></div>
+        </div>
+        <div class="rej-opt" onclick="selectRej('Culture Fit')" id="rej-Culture Fit">
+          <div class="rej-radio"></div>
+          <div><div class="rej-opt-label">🤝 Culture / Fit</div><div class="rej-opt-desc">Rejected on soft skills or team alignment</div></div>
+        </div>
+        <div class="rej-opt" onclick="selectRej('No Feedback')" id="rej-No Feedback">
+          <div class="rej-radio"></div>
+          <div><div class="rej-opt-label">❓ No Feedback</div><div class="rej-opt-desc">Ghosted or rejected without reason given</div></div>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:14px"><label>Notes (optional)</label><textarea id="rejNote" placeholder="What feedback did you get? What to improve next time?"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal('rejectModal')">CANCEL</button>
+      <button class="btn btn-red" onclick="confirmReject()">CONFIRM REJECTION</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAGES = ['Applied','HR','Technical','Manager','Cultural Fit','Offer','Accepted'];
+const ABBR = {'Applied':'APP','HR':'HR','Technical':'TECH','Manager':'MGR','Cultural Fit':'CULT','Offer':'OFR','Accepted':'✓'};
+const SCOL = {
+  'Applied':'var(--c-apply)',
+  'HR':'var(--c-hr)',
+  'Technical':'var(--c-technical)',
+  'Manager':'var(--c-manager)',
+  'Cultural Fit':'var(--c-cultfit)',
+  'Offer':'var(--c-offer)',
+  'Accepted':'var(--c-accepted)',
+  'Rejected':'var(--c-rejected)'
+};
+
+var useSupabase = false;
+var supabase = null;
+function connectSupabase(url, anon) {
+  if (!url || !anon || typeof window.supabase === 'undefined') return;
+  try {
+    supabase = window.supabase.createClient(url, anon);
+    useSupabase = true;
+  } catch (e) { console.warn('Supabase connect failed', e); }
+}
+
+let data = [];
+let watchlist = [];
+let selectedId = null;
+let editingId = null;
+let rejectCtx = null;
+let selectedRejType = null;
+
+async function save() {
+  if (useSupabase && supabase) {
+    try { await supabase.from('app_data').upsert({ key: 'pipeline', value: data, updated_at: new Date().toISOString() }, { onConflict: 'key' }); } catch (e) { console.warn('Supabase save failed', e); }
+  }
+  localStorage.setItem('jpt3', JSON.stringify(data));
+}
+
+async function saveWatch2() {
+  if (useSupabase && supabase) {
+    try { await supabase.from('app_data').upsert({ key: 'watchlist', value: watchlist, updated_at: new Date().toISOString() }, { onConflict: 'key' }); } catch (e) { console.warn('Supabase watchlist save failed', e); }
+  }
+  localStorage.setItem('jpt3_watch', JSON.stringify(watchlist));
+}
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const today = () => new Date().toISOString().split('T')[0];
+const fmt = d => d ? new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+const getC = id => data.find(c=>c.id===id);
+const lastAttempt = c => c.attempts[c.attempts.length-1];
+const activeStage = c => { const a=lastAttempt(c); return a?.rejected?'Rejected':(a?.currentStage||'—'); };
+
+// ── COLLAPSE TOGGLE ──
+function toggleCollapse(id, btn) {
+  const el = document.getElementById(id);
+  const isOpen = el.classList.toggle('open');
+  const arrow = btn.querySelector('span:first-child');
+  if (arrow) arrow.textContent = arrow.textContent.replace(isOpen ? '▸' : '▾', isOpen ? '▾' : '▸');
+}
+
+// ── COMPANY OPS ──
+function openAddCompany() {
+  editingId = null;
+  document.getElementById('compModalTitle').textContent = 'ADD COMPANY';
+  ['m_company','m_role','m_location','m_url','m_salary','m_ctc','m_recruiter','m_jd','m_cvnotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m_date').value = today();
+  document.getElementById('m_interview_date').value = '';
+  ['jd-collapse','cv-collapse'].forEach(id=>{ const el=document.getElementById(id); el.classList.remove('open'); });
+  document.getElementById('companyModal').classList.add('open');
+}
+
+function openEditCompany(id) {
+  const c = getC(id); editingId = id;
+  document.getElementById('compModalTitle').textContent = 'EDIT COMPANY';
+  document.getElementById('m_company').value = c.name;
+  document.getElementById('m_role').value = c.role||'';
+  document.getElementById('m_location').value = c.location||'';
+  document.getElementById('m_url').value = c.url||'';
+  document.getElementById('m_salary').value = c.salaryRange||'';
+  document.getElementById('m_ctc').value = c.expectedCtc||'';
+  document.getElementById('m_recruiter').value = c.recruiter||'';
+  document.getElementById('m_interview_date').value = c.interviewDate||'';
+  document.getElementById('m_jd').value = c.jobDescription||'';
+  document.getElementById('m_cvnotes').value = c.cvNotes||'';
+  document.getElementById('m_date').value = c.attempts[0]?.startDate||today();
+  if (c.jobDescription) document.getElementById('jd-collapse').classList.add('open');
+  if (c.cvNotes) document.getElementById('cv-collapse').classList.add('open');
+  document.getElementById('companyModal').classList.add('open');
+}
+
+function openAddAnotherRole(cid) {
+  const c = getC(cid);
+  if(!c) return;
+  editingId = null;
+  document.getElementById('compModalTitle').textContent = 'ADD ANOTHER ROLE — '+c.name;
+  document.getElementById('m_company').value = c.name;
+  document.getElementById('m_role').value = '';
+  document.getElementById('m_location').value = c.location||'';
+  document.getElementById('m_url').value = '';
+  document.getElementById('m_salary').value = '';
+  document.getElementById('m_ctc').value = c.expectedCtc||'';
+  document.getElementById('m_recruiter').value = '';
+  document.getElementById('m_interview_date').value = '';
+  document.getElementById('m_jd').value = '';
+  document.getElementById('m_cvnotes').value = '';
+  document.getElementById('m_date').value = today();
+  ['jd-collapse','cv-collapse'].forEach(id=>document.getElementById(id).classList.remove('open'));
+  document.getElementById('companyModal').classList.add('open');
+}
+
+function saveCompany() {
+  const name = document.getElementById('m_company').value.trim();
+  if(!name){alert('Company name required');return;}
+  const fields = {
+    name,
+    role: document.getElementById('m_role').value,
+    location: document.getElementById('m_location').value,
+    url: document.getElementById('m_url').value,
+    salaryRange: document.getElementById('m_salary').value,
+    expectedCtc: document.getElementById('m_ctc').value,
+    recruiter: document.getElementById('m_recruiter').value,
+    interviewDate: document.getElementById('m_interview_date').value,
+    jobDescription: document.getElementById('m_jd').value,
+    cvNotes: document.getElementById('m_cvnotes').value,
+  };
+  if(editingId) {
+    Object.assign(getC(editingId), fields);
+  } else {
+    const dt = document.getElementById('m_date').value||today();
+    const company = {
+      id: uid(),
+      ...fields,
+      attempts:[{
+        id:uid(), startDate:dt, currentStage:'Applied',
+        stageHistory:[{stage:'Applied',date:dt}],
+        rejected:false, rejectionType:null, rejectionStage:null, rejectionNote:null,
+        comments:[]
+      }]
+    };
+    data.unshift(company);
+    selectedId = company.id;
+  }
+  save(); closeModal('companyModal');
+  if(window._promoteFromWatchId) {
+    watchlist = watchlist.filter(w=>w.id!==window._promoteFromWatchId);
+    saveWatch2(); window._promoteFromWatchId = null;
+  }
+  if (!editingId) switchView('pipeline');
+  refreshAll();
+}
+
+function deleteCompany(id) {
+  if(!confirm('Delete this company?')) return;
+  data = data.filter(c=>c.id!==id);
+  if(selectedId===id) selectedId=null;
+  save(); refreshAll();
+}
+
+// ── STAGE OPS ──
+async function advanceStage(cid) {
+  if(!cid) return;
+  const c=getC(cid);
+  if(!c||!c.attempts||!c.attempts.length) return;
+  const a=lastAttempt(c);
+  if(!a||a.rejected||a.currentStage==='Accepted') return;
+  let i=STAGES.indexOf(a.currentStage);
+  if(i<0) i=0;
+  if(i>=STAGES.length-1) return;
+  a.currentStage=STAGES[i+1];
+  if(!a.stageHistory) a.stageHistory=[];
+  a.stageHistory.push({stage:a.currentStage,date:today()});
+  await save();
+  refreshAll();
+  if(selectedId===cid) renderDetail(cid);
+}
+
+function openReject(cid) {
+  const c=getC(cid), a=lastAttempt(c);
+  rejectCtx={cid, aid:a.id, stage:a.currentStage};
+  selectedRejType=null;
+  document.getElementById('rejModalTitle').textContent=`REJECTION AT — ${a.currentStage.toUpperCase()}`;
+  document.getElementById('rejNote').value='';
+  document.querySelectorAll('.rej-opt').forEach(e=>e.classList.remove('selected'));
+  document.getElementById('rejectModal').classList.add('open');
+}
+
+function selectRej(type) {
+  selectedRejType=type;
+  document.querySelectorAll('.rej-opt').forEach(e=>e.classList.remove('selected'));
+  const el = document.getElementById('rej-'+type);
+  if(el) el.classList.add('selected');
+}
+
+function confirmReject() {
+  if(!selectedRejType){alert('Select rejection type');return;}
+  const c=getC(rejectCtx.cid), a=lastAttempt(c);
+  Object.assign(a,{rejected:true, rejectionType:selectedRejType, rejectionStage:rejectCtx.stage, rejectionNote:document.getElementById('rejNote').value});
+  a.stageHistory.push({stage:'Rejected',date:today(),rejType:selectedRejType});
+  save(); closeModal('rejectModal'); refreshAll();
+}
+
+function reapply(cid) {
+  const c=getC(cid);
+  c.attempts.push({id:uid(), startDate:today(), currentStage:'Applied', stageHistory:[{stage:'Applied',date:today()}], rejected:false, rejectionType:null, rejectionStage:null, rejectionNote:null, comments:[]});
+  save(); refreshAll();
+}
+
+// ── COMMENTS ──
+function addComment(cid, aid) {
+  const el=document.getElementById('ci_'+aid), text=el.value.trim();
+  if(!text) return;
+  const c=getC(cid), a=c.attempts.find(x=>x.id===aid);
+  if(!a.comments) a.comments=[];
+  a.comments.push({id:uid(),text,date:today()});
+  el.value=''; save(); renderDetail(cid);
+}
+
+function deleteComment(cid, aid, cmid) {
+  const c=getC(cid), a=c.attempts.find(x=>x.id===aid);
+  a.comments=a.comments.filter(x=>x.id!==cmid);
+  save(); renderDetail(cid);
+}
+
+// ── DOC SECTION TOGGLE (in detail view) ──
+function toggleDocSection(bodyId, btn) {
+  const body = document.getElementById(bodyId);
+  const isOpen = body.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+}
+
+// ── RENDER ──
+function refreshAll() {
+  renderSummary();
+  renderSidebar();
+  if(selectedId) renderDetail(selectedId);
+  renderWatchlist();
+  updateBadges();
+}
+
+function renderSummary() {
+  const total = data.length;
+  const active = data.filter(c=>{const a=lastAttempt(c);return a&&!a.rejected&&a.currentStage!=='Accepted';}).length;
+  const accepted = data.filter(c=>{const a=lastAttempt(c);return a?.currentStage==='Accepted';}).length;
+  const rejected = data.filter(c=>{const a=lastAttempt(c);return a?.rejected;}).length;
+  const interviews = data.filter(c=>{const a=lastAttempt(c);return a&&!a.rejected&&['Technical','Manager','Cultural Fit'].includes(a.currentStage);}).length;
+  const offers = data.filter(c=>{const a=lastAttempt(c);return a&&!a.rejected&&['Offer','Accepted'].includes(a.currentStage);}).length;
+
+  // Update stat cells
+  const set = (id, val) => { const el=document.getElementById(id); if(el) el.textContent=val; };
+  set('sn-total', total); set('sn-active', active); set('sn-interviews', interviews);
+  set('sn-offers', offers); set('sn-accepted', accepted); set('sn-rejected', rejected);
+
+  // Update donut
+  const donut = document.getElementById('statsDonut');
+  const donutNum = document.getElementById('statsDonutNum');
+  if(donut && donutNum) {
+    donutNum.textContent = total;
+    if(total === 0) {
+      donut.style.background = 'var(--border2)';
+    } else {
+      const aDeg=(active/total)*360, rDeg=(rejected/total)*360;
+      donut.style.background = `conic-gradient(var(--blue) 0deg ${aDeg}deg, var(--red) ${aDeg}deg ${aDeg+rDeg}deg, var(--gold) ${aDeg+rDeg}deg 360deg)`;
+    }
+  }
+  const legend = document.getElementById('statsLegend');
+  if(legend) legend.innerHTML = [
+    ['var(--blue)', active+' active'],
+    ['var(--red)', rejected+' rejected'],
+    ['var(--gold)', accepted+' accepted'],
+  ].map(([col,txt])=>`<div class="legend-row"><div class="legend-dot" style="background:${col}"></div>${txt}</div>`).join('');
+
+  updateBadges();
+}
+
+function updateBadges() {
+  const bp = document.getElementById('badge-pipeline');
+  const bw = document.getElementById('badge-watchlist');
+  if(bp) bp.textContent = (data&&data.length)||0;
+  if(bw) bw.textContent = (watchlist&&watchlist.length)||0;
+}
+
+function renderSidebar() {
+  const q = document.getElementById('sideSearch').value.toLowerCase();
+  const sf = document.getElementById('stageFilter').value;
+  const rf = document.getElementById('statusFilter').value;
+  const filtered = data.filter(c=>{
+    if(q&&!c.name.toLowerCase().includes(q)&&!(c.role||'').toLowerCase().includes(q)) return false;
+    const stage=activeStage(c);
+    const a=lastAttempt(c);
+    if(sf==='interviews'){ if(!['Technical','Manager','Cultural Fit'].includes(stage)||a?.rejected) return false; }
+    else if(sf==='offers'){ if(!['Offer','Accepted'].includes(stage)||a?.rejected) return false; }
+    else if(sf&&stage!==sf) return false;
+    if(rf==='active'&&(a?.rejected||a?.currentStage==='Accepted')) return false;
+    if(rf==='rejected'&&!a?.rejected) return false;
+    if(rf==='accepted'&&a?.currentStage!=='Accepted') return false;
+    return true;
+  });
+  const el = document.getElementById('companyList');
+  if(!el) return;
+  if(!filtered.length){
+    el.innerHTML=`<div style="padding:24px;text-align:center;color:var(--muted);font-family:JetBrains Mono,monospace;font-size:10px">NO RESULTS</div>`;
+    return;
+  }
+  el.innerHTML = filtered.map(c=>{
+    const stage=activeStage(c), col=SCOL[stage]||'var(--muted)';
+    const att=c.attempts.length;
+    const hasInterview = c.interviewDate && !lastAttempt(c)?.rejected;
+    return `<div class="company-row ${selectedId===c.id?'active':''}" onclick="selectCompany('${c.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="cr-name">${esc(c.name)}</div>
+        ${att>1?`<span style="font-family:JetBrains Mono,monospace;font-size:9px;color:var(--muted);background:var(--s3);padding:2px 6px">×${att}</span>`:''}
+      </div>
+      ${c.role?`<div class="cr-sub">${esc(c.role)}</div>`:''}
+      <div class="cr-bottom">
+        <div class="cr-dot" style="background:${col}"></div>
+        <span style="font-family:JetBrains Mono,monospace;font-size:9px;font-weight:700;color:${col}">${stage.toUpperCase()}</span>
+        ${hasInterview?`<span style="font-family:JetBrains Mono,monospace;font-size:8px;color:var(--blue);margin-left:4px">📅 ${fmt(c.interviewDate)}</span>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectCompany(id) { selectedId=id; renderSidebar(); renderDetail(id); }
+
+function applySummaryFilter(type) {
+  switchView('pipeline');
+  const stageEl=document.getElementById('stageFilter');
+  const statusEl=document.getElementById('statusFilter');
+  if(!stageEl||!statusEl) return;
+  stageEl.value=''; statusEl.value='';
+  if(type==='active') statusEl.value='active';
+  else if(type==='rejected') statusEl.value='rejected';
+  else if(type==='accepted') statusEl.value='accepted';
+  else if(type==='interviews') stageEl.value='interviews';
+  else if(type==='offers') stageEl.value='offers';
+  renderSidebar();
+}
+
+function renderDetail(id) {
+  const c = getC(id);
+  if(!c) return;
+  const el = document.getElementById('detailPanel');
+  if(!el) return;
+  const a = lastAttempt(c);
+  const isRej = a?.rejected, isAcc = a?.currentStage==='Accepted';
+
+  // Interview soon badge (within 7 days)
+  let interviewBadge = '';
+  if(c.interviewDate && !isRej && !isAcc) {
+    const diff = Math.ceil((new Date(c.interviewDate) - new Date()) / (1000*60*60*24));
+    if(diff >= 0 && diff <= 7) {
+      const label = diff === 0 ? 'TODAY' : diff === 1 ? 'TOMORROW' : `IN ${diff} DAYS`;
+      interviewBadge = `<div class="interview-soon-badge">📅 INTERVIEW ${label} · ${fmt(c.interviewDate)}</div>`;
+    }
+  }
+
+  const v = (val, cls='') => val
+    ? `<div class="det-field-value ${cls}">${esc(val)}</div>`
+    : `<div class="det-field-value empty">— not set</div>`;
+
+  let html = `<div class="det-header">
+    <div>
+      <div class="det-name">${esc(c.name)}</div>
+      <div class="det-meta">${esc([c.role,c.location].filter(Boolean).join(' · '))}</div>
+      ${c.url?`<a href="${c.url}" target="_blank" style="font-family:JetBrains Mono,monospace;font-size:10px;color:var(--accent);text-decoration:none;margin-top:4px;display:inline-block">↗ JOB POSTING</a>`:''}
+    </div>
+    <div class="det-actions">
+      <button type="button" class="btn btn-xs" onclick="openAddAnotherRole('${c.id}')">+ ANOTHER ROLE</button>
+      <button class="btn btn-xs" onclick="openEditCompany('${c.id}')">EDIT</button>
+      ${(isRej||isAcc)?`<button class="btn btn-xs btn-green" onclick="reapply('${c.id}')">↺ REAPPLY</button>`:''}
+      <button class="btn btn-xs btn-red" onclick="deleteCompany('${c.id}')">✕ DELETE</button>
+    </div>
+  </div>`;
+
+  // Fields grid
+  html += `<div class="det-fields">
+    <div class="det-field"><div class="det-field-label">Salary Range</div>${v(c.salaryRange,'salary')}</div>
+    <div class="det-field"><div class="det-field-label">Expected CTC</div>${v(c.expectedCtc,'salary')}</div>
+    <div class="det-field"><div class="det-field-label">Recruiter / Contact</div>${v(c.recruiter,'recruiter-val')}</div>
+    <div class="det-field"><div class="det-field-label">Next Interview</div>${v(c.interviewDate ? fmt(c.interviewDate) : '','date-val')}</div>
+    <div class="det-field"><div class="det-field-label">Applied</div>${v(a?.startDate ? fmt(a.startDate) : '')}</div>
+    <div class="det-field"><div class="det-field-label">Attempts</div><div class="det-field-value">${c.attempts.length}</div></div>
+  </div>`;
+
+  if(interviewBadge) html += interviewBadge;
+
+  // JD section
+  if(c.jobDescription || c.cvNotes) {
+    if(c.jobDescription) {
+      const bodyId = 'jd-body-'+c.id;
+      html += `<div class="doc-section">
+        <button class="doc-toggle" onclick="toggleDocSection('${bodyId}',this)">
+          <span>JOB DESCRIPTION</span><span class="doc-toggle-arrow">▾</span>
+        </button>
+        <div class="doc-body open" id="${bodyId}">
+          <div class="doc-text">${esc(c.jobDescription)}</div>
+        </div>
+      </div>`;
+    }
+    if(c.cvNotes) {
+      const bodyId = 'cv-body-'+c.id;
+      html += `<div class="doc-section">
+        <button class="doc-toggle" onclick="toggleDocSection('${bodyId}',this)">
+          <span>CV / TAILORING NOTES</span><span class="doc-toggle-arrow">▾</span>
+        </button>
+        <div class="doc-body open" id="${bodyId}">
+          <div class="doc-text">${esc(c.cvNotes)}</div>
+        </div>
+      </div>`;
+    }
+  }
+
+  html += `<div class="sec-title">CURRENT PIPELINE — ATTEMPT #${c.attempts.length}</div>`;
+  html += buildAttemptCard(c, a, c.attempts.length, true);
+
+  if(c.attempts.length > 1) {
+    html += `<div class="sec-title" style="margin-top:20px">PREVIOUS ATTEMPTS (${c.attempts.length-1})</div>`;
+    for(let i=c.attempts.length-2;i>=0;i--) html += buildAttemptCard(c,c.attempts[i],i+1,false);
+  }
+  el.innerHTML = html;
+}
+
+function buildAttemptCard(c, a, num, isCurrent) {
+  const stageIdx = STAGES.indexOf(a.currentStage);
+  const nextStage = !a.rejected&&a.currentStage!=='Accepted' ? STAGES[stageIdx+1] : null;
+
+  const header = `<div class="attempt-header">
+    <div>
+      <div class="att-label">ATTEMPT #${num} ${isCurrent?'<span style="color:var(--accent);font-size:9px">● CURRENT</span>':''}</div>
+      <div class="att-date">Started: ${fmt(a.startDate)}</div>
+    </div>
+    <div class="att-btns">
+      ${isCurrent&&!a.rejected&&a.currentStage!=='Accepted'&&nextStage?`<button type="button" class="btn btn-xs btn-green" onclick="advanceStage('${String(c.id).replace(/'/g,"\\'")}')">→ ${nextStage.toUpperCase()}</button>`:''}
+      ${isCurrent&&!a.rejected&&a.currentStage!=='Accepted'?`<button class="btn btn-xs btn-red" onclick="openReject('${c.id}')">✕ REJECTED HERE</button>`:''}
+      ${isCurrent&&(a.rejected||a.currentStage==='Accepted')?`<button class="btn btn-xs btn-green" onclick="reapply('${c.id}')">↺ REAPPLY</button>`:''}
+    </div>
+  </div>`;
+
+  let flow = `<div class="pipeline-flow"><div class="flow-stages">`;
+  STAGES.forEach((stage,i)=>{
+    const rejIdx = a.rejected ? STAGES.indexOf(a.rejectionStage) : -1;
+    let bClass = 'pending';
+    if(a.rejected&&i<rejIdx) bClass='done';
+    else if(a.rejected&&i===rejIdx) bClass='rejected-stage';
+    else if(!a.rejected&&i<stageIdx) bClass='done';
+    else if(!a.rejected&&i===stageIdx) bClass=stage==='Accepted'?'accepted-stage':'current-stage';
+    const nActive = bClass!=='pending';
+    const connDone = !a.rejected&&i<stageIdx;
+    const connRej = a.rejected&&i<rejIdx;
+    const isNext = isCurrent&&!a.rejected&&a.currentStage!=='Accepted'&&i===stageIdx+1;
+    const clickAdvance = isNext?` onclick="advanceStage('${String(c.id).replace(/'/g,"\\'")}')" style="cursor:pointer" title="Click to advance to ${stage}"`:'';
+    flow += `<div class="flow-stage"><div class="stage-node"${clickAdvance}>
+      <div class="stage-bubble ${bClass}">${ABBR[stage]}</div>
+      <div class="stage-name ${nActive?'active':''}">${stage}</div>
+    </div></div>`;
+    if(i<STAGES.length-1) flow+=`<div class="flow-connector ${connDone?'done':''} ${connRej?'rejected-line':''}"></div>`;
+  });
+  flow += `</div></div>`;
+
+  let rejInfo = '';
+  if(a.rejected) {
+    rejInfo = `<div class="rej-badge">✕ REJECTED AT ${(a.rejectionStage||'').toUpperCase()} · ${(a.rejectionType||'').toUpperCase()}</div>`;
+    if(a.rejectionNote) rejInfo += `<div style="font-size:12px;color:var(--muted2);padding:4px 14px 8px;font-style:italic">"${esc(a.rejectionNote)}"</div>`;
+  }
+
+  const log = `<div class="stage-log">
+    <div class="stage-log-title">STAGE LOG</div>
+    <div class="stage-chips">${(a.stageHistory||[]).map(h=>{
+      const col=SCOL[h.stage]||'var(--muted)';
+      return `<div class="stage-chip" style="color:${col};border-color:${col}30">${h.stage} <span style="color:var(--muted);font-size:8px">${fmt(h.date)}${h.rejType?' · '+h.rejType:''}</span></div>`;
+    }).join('')}</div>
+  </div>`;
+
+  const coms = a.comments||[];
+  const comments = `<div class="comments-section">
+    <div class="comments-title">NOTES & COMMENTS (${coms.length})</div>
+    <div class="comment-thread">${coms.map(cm=>`
+      <div class="comment">
+        <div class="comment-meta">
+          <span>${fmt(cm.date)}</span>
+          ${isCurrent?`<button class="comment-del" onclick="deleteComment('${c.id}','${a.id}','${cm.id}')">✕</button>`:''}
+        </div>
+        <div class="comment-text">${esc(cm.text)}</div>
+      </div>`).join('')}
+    </div>
+    ${isCurrent?`<div class="add-comment">
+      <textarea class="comment-input" id="ci_${a.id}" placeholder="Add notes, feedback, prep thoughts... (Ctrl+Enter to save)" rows="2"></textarea>
+      <button class="btn btn-xs btn-green" style="align-self:flex-end;padding:8px 12px" onclick="addComment('${c.id}','${a.id}')">ADD</button>
+    </div>`:''}
+  </div>`;
+
+  const cardClass = `attempt-card ${isCurrent?'current':''} ${a.rejected?'rejected-card':''}`;
+  return `<div class="${cardClass}">${header}${flow}${rejInfo}${log}${comments}</div>`;
+}
+
+// ── EXPORT ──
+function exportData() {
+  const rows = [['Type','Company','Role','Location','Salary Range','Expected CTC','Recruiter','Interview Date','Attempt#','Stage','Rejected','Rejection Type','Rejection Stage','Rejection Note','Started','Comments']];
+  data.forEach(c=>c.attempts.forEach((a,i)=>{
+    rows.push(['Pipeline',c.name,c.role||'',c.location||'',c.salaryRange||'',c.expectedCtc||'',c.recruiter||'',c.interviewDate||'',i+1,a.currentStage,a.rejected?'Yes':'No',a.rejectionType||'',a.rejectionStage||'',a.rejectionNote||'',a.startDate,(a.comments||[]).map(x=>x.text).join(' | ')]);
+  }));
+  // Include watchlist
+  rows.push([]);
+  rows.push(['Type','Company','Role','Priority','Career URL','Notes','Added Date','','','','','','','','','']);
+  watchlist.forEach(w=>{
+    rows.push(['Watchlist',w.name,w.role||'',w.priority||'',w.url||'',w.note||'',w.addedDate||'','','','','','','','','','']);
+  });
+  const csv = rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const el = document.createElement('a');
+  el.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  el.download = `pipeline_${today()}.csv`;
+  el.click();
+}
+
+function exportBackup() {
+  const backup = { version:2, exportedAt:new Date().toISOString(), pipeline:data, watchlist };
+  const blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `job-pipeline-backup_${today()}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBackup(ev) {
+  const file = ev.target.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const backup = JSON.parse(reader.result);
+      const pipeline = Array.isArray(backup.pipeline) ? backup.pipeline : [];
+      const watch = Array.isArray(backup.watchlist) ? backup.watchlist : [];
+      if(!confirm(`Restore backup from ${backup.exportedAt ? new Date(backup.exportedAt).toLocaleString() : 'unknown date'}? This will replace your current data.`)) { ev.target.value=''; return; }
+      data = pipeline; watchlist = watch; selectedId = null;
+      await save(); await saveWatch2();
+      refreshAll(); ev.target.value='';
+    } catch(e) { alert('Invalid backup file. '+(e.message||'')); ev.target.value=''; }
+  };
+  reader.readAsText(file);
+}
+
+// ── WATCHLIST ──
+let editingWatchId = null;
+
+function switchView(view) {
+  document.getElementById('view-pipeline').style.display = view==='pipeline' ? 'flex' : 'none';
+  document.getElementById('view-watchlist').style.display = view==='watchlist' ? '' : 'none';
+  document.getElementById('tab-pipeline').classList.toggle('active', view==='pipeline');
+  document.getElementById('tab-watchlist').classList.toggle('active', view==='watchlist');
+  renderSummary();
+  if(view==='watchlist') renderWatchlist();
+  if(view==='pipeline') {
+    renderSidebar();
+    if(selectedId) renderDetail(selectedId);
+    else if(data.length) { selectedId=data[0].id; renderDetail(selectedId); }
+  }
+}
+
+function openAddWatch() {
+  editingWatchId = null;
+  document.getElementById('watchModalTitle').textContent = 'ADD TO WATCHLIST';
+  ['w_company','w_role','w_url','w_note'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('w_priority').value = 'Medium';
+  document.getElementById('watchModal').classList.add('open');
+}
+
+function openEditWatch(id) {
+  const w = watchlist.find(x=>x.id===id);
+  editingWatchId = id;
+  document.getElementById('watchModalTitle').textContent = 'EDIT WATCHLIST ENTRY';
+  document.getElementById('w_company').value = w.name;
+  document.getElementById('w_role').value = w.role||'';
+  document.getElementById('w_url').value = w.url||'';
+  document.getElementById('w_priority').value = w.priority||'Medium';
+  document.getElementById('w_note').value = w.note||'';
+  document.getElementById('watchModal').classList.add('open');
+}
+
+function saveWatch() {
+  const name = document.getElementById('w_company').value.trim();
+  if(!name){alert('Company name required');return;}
+  if(editingWatchId) {
+    const w = watchlist.find(x=>x.id===editingWatchId);
+    Object.assign(w, {name, role:document.getElementById('w_role').value, url:document.getElementById('w_url').value, priority:document.getElementById('w_priority').value, note:document.getElementById('w_note').value});
+  } else {
+    watchlist.unshift({id:uid(), name, role:document.getElementById('w_role').value, url:document.getElementById('w_url').value, priority:document.getElementById('w_priority').value, note:document.getElementById('w_note').value, addedDate:today()});
+  }
+  saveWatch2(); closeModal('watchModal'); refreshAll();
+}
+
+function deleteWatch(id) {
+  if(!confirm('Remove from watchlist?')) return;
+  watchlist = watchlist.filter(w=>w.id!==id);
+  saveWatch2(); refreshAll();
+}
+
+function promoteToApplied(id) {
+  const w = watchlist.find(x=>x.id===id);
+  editingId = null;
+  document.getElementById('compModalTitle').textContent = 'ADD TO PIPELINE';
+  document.getElementById('m_company').value = w.name;
+  document.getElementById('m_role').value = w.role||'';
+  document.getElementById('m_location').value = '';
+  document.getElementById('m_url').value = w.url||'';
+  document.getElementById('m_salary').value = '';
+  document.getElementById('m_ctc').value = '';
+  document.getElementById('m_recruiter').value = '';
+  document.getElementById('m_interview_date').value = '';
+  document.getElementById('m_jd').value = '';
+  document.getElementById('m_cvnotes').value = '';
+  document.getElementById('m_date').value = today();
+  ['jd-collapse','cv-collapse'].forEach(id=>document.getElementById(id).classList.remove('open'));
+  document.getElementById('watchModal').classList.remove('open');
+  document.getElementById('companyModal').classList.add('open');
+  window._promoteFromWatchId = id;
+}
+
+function renderWatchlist() {
+  const q = (document.getElementById('watchSearch')?.value||'').toLowerCase();
+  const pf = document.getElementById('watchPriority')?.value||'';
+  const filtered = watchlist.filter(w=>{
+    if(q&&!w.name.toLowerCase().includes(q)&&!(w.role||'').toLowerCase().includes(q)) return false;
+    if(pf&&w.priority!==pf) return false;
+    return true;
+  });
+  const el = document.getElementById('watchlistGrid');
+  if(!filtered.length) {
+    el.innerHTML=`<div style="grid-column:1/-1;padding:60px;text-align:center;color:var(--muted)">
+      <div style="font-size:36px;opacity:.2;margin-bottom:10px">◈</div>
+      <div style="font-family:JetBrains Mono,monospace;font-size:11px">NO COMPANIES IN WATCHLIST YET</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px">Add companies you want to keep an eye on</div>
+    </div>`;
+    return;
+  }
+  const pColors={'High':'priority-high','Medium':'priority-med','Low':'priority-low'};
+  el.innerHTML = filtered.map(w=>`
+    <div class="watch-card">
+      <div class="watch-card-name">${esc(w.name)}</div>
+      ${w.role?`<div class="watch-card-role">${esc(w.role)}</div>`:''}
+      <div class="watch-card-tags">
+        <span class="watch-tag ${pColors[w.priority]||''}">${w.priority||'Medium'} Priority</span>
+        ${w.addedDate?`<span class="watch-tag">Added ${fmt(w.addedDate)}</span>`:''}
+      </div>
+      ${w.note?`<div class="watch-card-note">${esc(w.note)}</div>`:''}
+      <div class="watch-card-actions">
+        <button class="btn btn-xs btn-green" onclick="promoteToApplied('${w.id}')">→ APPLY NOW</button>
+        ${w.url?`<a href="${w.url}" target="_blank" class="btn btn-xs" style="text-decoration:none">↗ CAREERS</a>`:''}
+        <button class="btn btn-xs btn-orange" onclick="openEditWatch('${w.id}')">EDIT</button>
+        <button class="btn btn-xs btn-red" onclick="deleteWatch('${w.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+document.addEventListener('keydown', e => {
+  if(e.key==='Enter'&&e.ctrlKey&&document.activeElement?.classList.contains('comment-input')) {
+    const aid=document.activeElement.id.replace('ci_','');
+    if(selectedId&&aid) addComment(selectedId,aid);
+  }
+  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));
+});
+
+function setDataSourceLabel(supabaseActive) {
+  const el = document.getElementById('dataSourceLabel');
+  if(el) el.textContent = supabaseActive ? '⬡ Supabase sync' : '◌ Local only';
+}
+
+async function init() {
+  const fromLocalPipeline = JSON.parse(localStorage.getItem('jpt3')||'[]');
+  const fromLocalWatch = JSON.parse(localStorage.getItem('jpt3_watch')||'[]');
+  if(useSupabase && supabase) {
+    try {
+      const [p, w] = await Promise.all([
+        supabase.from('app_data').select('value').eq('key','pipeline').maybeSingle(),
+        supabase.from('app_data').select('value').eq('key','watchlist').maybeSingle()
+      ]);
+      const fromSupabasePipeline = (p?.data?.value&&Array.isArray(p.data.value)) ? p.data.value : [];
+      const fromSupabaseWatch = (w?.data?.value&&Array.isArray(w.data.value)) ? w.data.value : [];
+      const useLocal = (fromLocalPipeline.length > fromSupabasePipeline.length) || (fromLocalWatch.length > fromSupabaseWatch.length);
+      if(fromSupabasePipeline.length > 0 || fromSupabaseWatch.length > 0) {
+        if(useLocal) { await save(); await saveWatch2(); }
+        else {
+          data = fromSupabasePipeline; watchlist = fromSupabaseWatch;
+          localStorage.setItem('jpt3', JSON.stringify(data));
+          localStorage.setItem('jpt3_watch', JSON.stringify(watchlist));
+        }
+      } else {
+        data = fromLocalPipeline; watchlist = fromLocalWatch;
+        await save(); await saveWatch2();
+      }
+      setDataSourceLabel(true);
+    } catch(e) {
+      console.warn('Supabase load failed', e);
+      data = fromLocalPipeline; watchlist = fromLocalWatch;
+      setDataSourceLabel(false);
+    }
+  } else {
+    data = fromLocalPipeline; watchlist = fromLocalWatch;
+    setDataSourceLabel(false);
+  }
+  if(data.length && !selectedId) selectedId = data[0].id;
+  refreshAll();
+}
+init();
+
+function loadSupabaseWhenIdle() {
+  const script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  script.onload = function() {
+    const cfg = document.createElement('script');
+    cfg.src = 'config.js';
+    cfg.onload = cfg.onerror = function() {
+      const url = (window.SUPABASE_URL||'').trim();
+      const anon = (window.SUPABASE_ANON||'').trim();
+      if(url && anon) { connectSupabase(url, anon); init(); }
+    };
+    document.head.appendChild(cfg);
+  };
+  script.onerror = function(){};
+  document.head.appendChild(script);
+}
+if(typeof requestIdleCallback !== 'undefined') {
+  requestIdleCallback(function(){ loadSupabaseWhenIdle(); }, {timeout:2500});
+} else {
+  setTimeout(loadSupabaseWhenIdle, 1200);
+}
+</script>
+</body>
+</html>
